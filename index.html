@@ -1,0 +1,730 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NASH CS Executive — NASLA Question Bank &amp; Guideline Answers</title>
+  <meta name="description" content="Interactive ICSI CS Executive (Group 1) preparation portal with past attempt question papers, answer writing workspace, and official Guideline Answers." />
+  <meta name="theme-color" content="#6D0F21" />
+  <meta property="og:title" content="NASH CS Executive — NASLA Question Bank &amp; Guideline Answers" />
+  <meta property="og:description" content="Interactive ICSI CS Executive (Group 1) preparation portal with past attempt question papers, answer writing workspace, and official Guideline Answers." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,600;0,9..144,700;1,9..144,500&family=JetBrains+Mono:wght@500;700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script>
+    (function () {
+      try {
+        var saved = localStorage.getItem("nash_theme_v1");
+        if (saved === "dark" || saved === "light") {
+          document.documentElement.setAttribute("data-theme", saved);
+        } else {
+          document.documentElement.setAttribute("data-theme", "light");
+        }
+      } catch (e) {
+        document.documentElement.setAttribute("data-theme", "light");
+      }
+    })();
+  </script>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="is-locked">
+  <!-- Access Gate Overlay (Promo Code + Date of Birth) -->
+  <section id="access-gate" class="access-gate" role="dialog" aria-modal="true" aria-labelledby="access-gate-title">
+    <div class="access-gate-topbar">
+      <button
+        id="gate-theme-toggle-btn"
+        class="theme-toggle-btn gate-theme-toggle-btn"
+        type="button"
+        aria-label="Switch to dark theme"
+        aria-pressed="false"
+        title="Toggle Dark / Light Theme"
+      >
+        <span id="gate-theme-toggle-icon" class="theme-toggle-icon" aria-hidden="true">&#9790;</span>
+        <span id="gate-theme-toggle-label" class="theme-toggle-label">Dark</span>
+      </button>
+    </div>
+
+    <div class="access-gate-card">
+      <div class="access-gate-brand">
+        <span class="brand-crest access-gate-crest" aria-hidden="true">CS</span>
+        <div>
+          <div class="access-gate-brand-name">NASH CS Executive</div>
+          <div class="access-gate-brand-sub">NASLA Question Bank &amp; Company Law Portal</div>
+        </div>
+      </div>
+
+      <h1 id="access-gate-title" class="access-gate-title">Member Access Verification</h1>
+      <p class="access-gate-desc">
+        Enter your access promo code and Date of Birth to unlock the CS Executive PYQ bank, answer-writing workspace, and Company Law Summary.
+      </p>
+
+      <form id="access-gate-form" class="access-gate-form" novalidate>
+        <div class="gate-field">
+          <label class="form-label" for="access-promo-input">Promo Code</label>
+          <input
+            id="access-promo-input"
+            class="text-input gate-promo-input"
+            type="text"
+            autocomplete="off"
+            spellcheck="false"
+            placeholder="Enter access promo code"
+            maxlength="64"
+            required
+          />
+        </div>
+
+        <div class="gate-field">
+          <label class="form-label" for="access-dob-input">Date of Birth</label>
+          <input
+            id="access-dob-input"
+            class="text-input"
+            type="date"
+            min="1930-01-01"
+            required
+          />
+        </div>
+
+        <div id="access-gate-error" class="access-gate-error hidden" role="alert"></div>
+
+        <button id="access-gate-submit-btn" class="btn btn-gold btn-lg access-gate-submit" type="submit">
+          Verify &amp; Enter Site &rarr;
+        </button>
+      </form>
+    </div>
+  </section>
+
+  <!-- Top Header Bar -->
+  <header class="site-header">
+    <!-- Top-Left Corner: NASH CS Executive (Click to Enter Name & Get Future CS Certificate) -->
+    <button
+      id="corner-brand-btn"
+      class="corner-brand-btn"
+      type="button"
+      title="Click to enter your name and begin your CS journey"
+    >
+      <span class="brand-crest" aria-hidden="true">CS</span>
+      <span class="brand-text-wrap">
+        <span class="brand-title">NASH CS Executive</span>
+        <span id="brand-subtitle" class="brand-subtitle">Click corner to enter your name</span>
+      </span>
+    </button>
+
+    <!-- Center Breadcrumb / Nav indicator (hidden on Home) -->
+    <nav id="header-nav" class="header-nav" aria-label="Primary Navigation">
+      <button id="nav-home-btn" class="nav-pill" type="button">Home</button>
+      <button id="nav-attempts-btn" class="nav-pill" type="button">PYQ</button>
+      <button id="nav-sections-btn" class="nav-pill" type="button">Summary</button>
+    </nav>
+
+    <!-- Top-Right Corner: Theme Switcher + NASLA -->
+    <div class="corner-nasla-wrap">
+      <button
+        id="theme-toggle-btn"
+        class="theme-toggle-btn"
+        type="button"
+        aria-label="Switch to dark theme"
+        aria-pressed="false"
+        title="Toggle Dark / Light Theme"
+      >
+        <span id="theme-toggle-icon" class="theme-toggle-icon" aria-hidden="true">&#9790;</span>
+        <span id="theme-toggle-label" class="theme-toggle-label">Dark</span>
+      </button>
+      <button
+        id="corner-nasla-btn"
+        class="corner-nasla-btn"
+        type="button"
+        title="Open NASLA PYQ &amp; Question Bank"
+      >
+        <span class="nasla-label">NASLA</span>
+        <span class="nasla-click-here">Click Here &rarr;</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- Post-Exit Motivational Quote Toast / Banner (shown when coming out of Certificate modal) -->
+  <div id="exit-quote-banner" class="exit-quote-banner hidden" role="status" aria-live="polite">
+    <div class="exit-quote-inner">
+      <span class="exit-quote-badge">Keep Going, Future CS</span>
+      <p id="exit-quote-text" class="exit-quote-text"></p>
+      <span id="exit-quote-author" class="exit-quote-author"></span>
+      <button id="exit-quote-close" class="exit-quote-close" type="button" aria-label="Dismiss quote">&times;</button>
+    </div>
+  </div>
+
+  <!-- Main Content Container -->
+  <main id="app-main" class="app-main">
+    <!-- VIEW 1: HOME SCREEN -->
+    <section id="view-home" class="view view-home active">
+      <div class="hero-card">
+        <div class="hero-eyebrow">ICSI Executive Programme &middot; Group 1</div>
+        <h1 class="hero-title">Welcome to <span class="gold-accent">NASH CS Executive</span></h1>
+        <p id="home-greeting" class="hero-subtitle">
+          Your dedicated space to read past attempt question papers, practice writing answers, and verify them against official ICSI Guideline Answers.
+        </p>
+        <div class="hero-actions">
+          <button id="home-open-certificate-btn" class="btn btn-outline" type="button">
+            Enter Name &amp; Claim Future CS Certificate
+          </button>
+        </div>
+      </div>
+
+      <!-- Motivational Quotes Section -->
+      <section class="quotes-section" aria-labelledby="quotes-heading">
+        <div class="section-header">
+          <div>
+            <h2 id="quotes-heading" class="section-title">Motivational Quotes for Future CS</h2>
+            <p class="section-desc">Stay focused, write every answer with precision, and earn the prefix.</p>
+          </div>
+          <button id="shuffle-quote-btn" class="btn btn-subtle" type="button">Next Quote &#8635;</button>
+        </div>
+
+        <article class="featured-quote-card">
+          <div class="quote-mark" aria-hidden="true">&ldquo;</div>
+          <blockquote id="featured-quote-text" class="featured-quote-text"></blockquote>
+          <div id="featured-quote-author" class="featured-quote-author"></div>
+        </article>
+
+        <div id="quotes-grid" class="quotes-grid"></div>
+      </section>
+
+      <!-- NASLA & Chapter-wise Section Columns Below Motivational Quotes -->
+      <section class="nasla-home-cta" aria-labelledby="nasla-cta-heading">
+        <div class="portal-cta-grid">
+          <div class="nasla-cta-card">
+            <div class="nasla-cta-badge">NASLA PORTAL</div>
+            <h2 id="nasla-cta-heading" class="nasla-cta-title">NASLA &mdash; Question Bank &amp; Guideline Answers</h2>
+            <p class="nasla-cta-desc">
+              Explore CS Executive attempts (June 2025, June 2026, December 2025, December 2024, June 2024), pick your subject, write your practice answers, and refer to official Guideline Answers.
+            </p>
+            <button id="home-nasla-click-here-btn" class="btn btn-gold btn-lg" type="button">
+              Click Here to Open PYQ &rarr;
+            </button>
+          </div>
+
+          <div class="nasla-cta-card sections-cta-card">
+            <div class="nasla-cta-badge">SUBJECT SUMMARIES</div>
+            <h2 class="nasla-cta-title">Summary</h2>
+            <p class="nasla-cta-desc">
+              Explore <strong>Company Law &amp; Practice</strong> (Sections, Forms, Case Laws) and <strong>CAFM</strong> (Formulas, Journal Entries &amp; Theory Q&amp;As).
+            </p>
+            <button id="home-sections-click-here-btn" class="btn btn-navy btn-lg" type="button">
+              Open Summary &rarr;
+            </button>
+          </div>
+        </div>
+      </section>
+    </section>
+
+    <!-- VIEW 2: ATTEMPTS LIST -->
+    <section id="view-attempts" class="view view-attempts hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">NASLA &middot; PYQ</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="open-upload-modal-btn" class="btn btn-outline" type="button">+ Upload Attempt Document</button>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">PYQ &mdash; Select Exam Attempt</h1>
+        <p class="page-subtitle">
+          Choose an attempt to open its subject-wise question bank and official guideline answers.
+        </p>
+      </div>
+
+      <div class="attempts-toolbar">
+        <input
+          id="attempt-search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search across all attempts, subjects, or questions (e.g., Oppression, Bonus Shares, Transposition)..."
+        />
+      </div>
+
+      <div id="global-search-results" class="search-results hidden"></div>
+      <div id="attempts-grid" class="attempts-grid"></div>
+    </section>
+
+    <!-- VIEW 3: SUBJECTS INSIDE AN ATTEMPT -->
+    <section id="view-subjects" class="view view-subjects hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="attempts" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <span id="subjects-crumb-attempt" class="crumb-current">Attempt</span>
+        </div>
+        <div class="topbar-actions">
+          <a id="attempt-guideline-pdf-link" class="btn btn-subtle hidden" target="_blank" rel="noopener">
+            Open Full Guideline Answer PDF &#8599;
+          </a>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 id="subjects-page-title" class="page-title">Subjects</h1>
+        <p id="subjects-page-subtitle" class="page-subtitle">Select a subject to view questions, write your answers, and check guideline answers.</p>
+      </div>
+
+      <div id="subjects-grid" class="subjects-grid"></div>
+    </section>
+
+    <!-- VIEW 4: QUESTION BANK & ANSWER WRITING WORKSPACE -->
+    <section id="view-questions" class="view view-questions hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="attempts" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <button id="questions-crumb-attempt" class="crumb-link" type="button">Attempt</button>
+          <span class="crumb-sep">/</span>
+          <span id="questions-crumb-subject" class="crumb-current">Subject</span>
+        </div>
+        <div class="topbar-actions">
+          <a id="subject-qp-pdf-link" class="btn btn-subtle hidden" target="_blank" rel="noopener">
+            Question Paper PDF &#8599;
+          </a>
+          <a id="subject-ga-pdf-link" class="btn btn-subtle hidden" target="_blank" rel="noopener">
+            Guideline Answer PDF &#8599;
+          </a>
+        </div>
+      </div>
+
+      <div class="subject-workspace-header">
+        <div>
+          <div id="workspace-attempt-badge" class="workspace-badge"></div>
+          <h1 id="workspace-subject-title" class="page-title">Subject</h1>
+          <p id="workspace-subject-desc" class="page-subtitle"></p>
+        </div>
+
+        <!-- Practice Exam Timer -->
+        <div class="timer-widget" aria-label="Practice Writing Timer">
+          <div class="timer-label">Practice Timer</div>
+          <div id="timer-display" class="timer-display">03:00:00</div>
+          <div class="timer-controls">
+            <button id="timer-toggle-btn" class="btn btn-xs btn-navy" type="button">Start</button>
+            <button id="timer-reset-btn" class="btn btn-xs btn-subtle" type="button">Reset</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Filter & Quick Jump Bar -->
+      <div class="questions-controls">
+        <div class="part-filters" role="tablist" aria-label="Filter by Part">
+          <button class="filter-pill active" data-part="ALL" type="button">All Questions</button>
+          <button class="filter-pill" data-part="Part I" type="button">Part I</button>
+          <button class="filter-pill" data-part="Part II" type="button">Part II</button>
+        </div>
+        <div id="question-jump-pills" class="question-jump-pills"></div>
+        <input
+          id="question-filter-input"
+          class="search-input search-input-sm"
+          type="search"
+          placeholder="Filter questions in this subject..."
+        />
+      </div>
+
+      <div id="questions-list" class="questions-list"></div>
+    </section>
+
+    <!-- VIEW 5: SUMMARY — SUBJECTS LIST -->
+    <section id="view-section-subjects" class="view view-section-subjects hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">Summary</span>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">Summary</h1>
+        <p class="page-subtitle">
+          Select a subject below to view Company Law references or CAFM chapter-wise revision sheets.
+        </p>
+      </div>
+
+      <div id="section-subjects-grid" class="subjects-grid"></div>
+    </section>
+
+    <!-- VIEW 6: SUMMARY — THREE OPTIONS (SECTIONS, FORMS, CASE LAWS) -->
+    <section id="view-summary-categories" class="view view-summary-categories hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">Company Law &amp; Practice</span>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">Company Law &amp; Practice &mdash; Summary</h1>
+        <p class="page-subtitle">
+          Choose one of the three reference categories below to browse chapter by chapter.
+        </p>
+      </div>
+
+      <div id="summary-categories-grid" class="summary-categories-grid"></div>
+    </section>
+
+    <!-- VIEW 7: SUMMARY — CHAPTER / LESSON OPTIONS LIST -->
+    <section id="view-summary-chapters" class="view view-summary-chapters hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="summary-categories" type="button">Company Law &amp; Practice</button>
+          <span class="crumb-sep">/</span>
+          <span id="summary-chapters-crumb-cat" class="crumb-current">Sections</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="summary-chapters-back-btn" class="btn btn-subtle" type="button">&larr; Back to Categories</button>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 id="summary-chapters-title" class="page-title">Chapters</h1>
+        <p id="summary-chapters-subtitle" class="page-subtitle">
+          Select a chapter (Lesson) to open its detailed list.
+        </p>
+      </div>
+
+      <div id="summary-chapters-grid" class="attempts-grid"></div>
+    </section>
+
+    <!-- VIEW 8: SUMMARY — INSIDE SELECTED CHAPTER DETAIL -->
+    <section id="view-chapter-sections" class="view view-chapter-sections hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="summary-categories" type="button">Company Law &amp; Practice</button>
+          <span class="crumb-sep">/</span>
+          <button id="detail-crumb-category" class="crumb-link" type="button">Sections</button>
+          <span class="crumb-sep">/</span>
+          <span id="sections-crumb-subject" class="crumb-current">Lesson</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="detail-back-chapters-btn" class="btn btn-subtle" type="button">&larr; Back to Chapters</button>
+        </div>
+      </div>
+
+      <div class="subject-workspace-header">
+        <div>
+          <div id="detail-category-badge" class="workspace-badge">Paper 522 &middot; Sections</div>
+          <h1 id="sections-page-title" class="page-title">Lesson</h1>
+          <p id="sections-page-desc" class="page-subtitle"></p>
+        </div>
+        <div id="sections-summary-pill" class="sections-summary-box"></div>
+      </div>
+
+      <div class="sections-toolbar">
+        <input
+          id="section-search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search within this chapter..."
+        />
+      </div>
+
+      <div id="chapter-sections-list" class="chapter-sections-list"></div>
+    </section>
+
+    <!-- VIEW 9: SUMMARY — CAFM CATEGORIES (FORMULAS & JOURNAL ENTRIES / THEORY) -->
+    <section id="view-cafm-categories" class="view view-cafm-categories hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">CAFM</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="cafm-categories-back-btn" class="btn btn-subtle" type="button">&larr; Back to Summary</button>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">CAFM &mdash; Summary</h1>
+        <p class="page-subtitle">
+          Choose Formulas &amp; Journal Entries or Theory to browse chapter by chapter.
+        </p>
+      </div>
+
+      <div id="cafm-categories-grid" class="summary-categories-grid cafm-categories-grid"></div>
+    </section>
+
+    <!-- VIEW 10: SUMMARY — CAFM FORMULAS & JOURNAL ENTRIES CHAPTER NAMES -->
+    <section id="view-cafm-chapters" class="view view-cafm-chapters hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="cafm-categories" type="button">CAFM</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">Formulas &amp; Journal Entries</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="cafm-chapters-back-btn" class="btn btn-subtle" type="button">&larr; Back to CAFM</button>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">CAFM &mdash; Formulas &amp; Journal Entries</h1>
+        <p class="page-subtitle">
+          Select a chapter below to view its formulas or journal entries.
+        </p>
+      </div>
+
+      <div id="cafm-chapters-grid" class="attempts-grid"></div>
+    </section>
+
+    <!-- VIEW 11: SUMMARY — CAFM CHAPTER FORMULAS DETAIL -->
+    <section id="view-cafm-chapter-detail" class="view view-cafm-chapter-detail hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="cafm-categories" type="button">CAFM</button>
+          <span class="crumb-sep">/</span>
+          <button id="cafm-detail-crumb-cafm" class="crumb-link" data-nav="cafm-chapters" type="button">Formulas &amp; Journal Entries</button>
+          <span class="crumb-sep">/</span>
+          <span id="cafm-crumb-chapter" class="crumb-current">Chapter</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="cafm-detail-back-btn" class="btn btn-subtle" type="button">&larr; Back to Chapters</button>
+        </div>
+      </div>
+
+      <div class="subject-workspace-header">
+        <div>
+          <div id="cafm-detail-badge" class="workspace-badge">Paper 524 &middot; CAFM</div>
+          <h1 id="cafm-detail-title" class="page-title">Chapter</h1>
+          <p id="cafm-detail-desc" class="page-subtitle"></p>
+        </div>
+        <div id="cafm-summary-pill" class="sections-summary-box"></div>
+      </div>
+
+      <div class="sections-toolbar">
+        <input
+          id="cafm-search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search inside this chapter..."
+        />
+      </div>
+
+      <div id="cafm-formulas-list" class="chapter-sections-list"></div>
+    </section>
+
+    <!-- VIEW 12: SUMMARY — CAFM THEORY CHAPTERS LIST -->
+    <section id="view-cafm-theory-chapters" class="view view-cafm-theory-chapters hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="cafm-categories" type="button">CAFM</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">Theory</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="cafm-theory-chapters-back-btn" class="btn btn-subtle" type="button">&larr; Back to CAFM</button>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">CAFM &mdash; Theory Chapters</h1>
+        <p class="page-subtitle">
+          Select a chapter to open its theory questions. Answers stay hidden inside each question until clicked.
+        </p>
+      </div>
+
+      <div id="cafm-theory-part-filters" class="chapter-filter-pills" role="tablist" aria-label="Filter CAFM Theory chapters by part">
+        <button class="filter-pill active" data-theory-part="ALL" type="button">All Chapters (19)</button>
+        <button class="filter-pill" data-theory-part="Part I: Corporate Accounting" type="button">Part I &middot; Corporate Accounting (10)</button>
+        <button class="filter-pill" data-theory-part="Part II: Financial Management" type="button">Part II &middot; Financial Management (9)</button>
+      </div>
+
+      <div id="cafm-theory-chapters-grid" class="attempts-grid"></div>
+    </section>
+
+    <!-- VIEW 13: SUMMARY — CAFM THEORY CHAPTER DETAIL (QUESTIONS -> CLICK FOR ANSWER) -->
+    <section id="view-cafm-theory-detail" class="view view-cafm-theory-detail hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="section-subjects" type="button">Summary</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="cafm-categories" type="button">CAFM</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="cafm-theory-chapters" type="button">Theory</button>
+          <span class="crumb-sep">/</span>
+          <span id="cafm-theory-crumb-chapter" class="crumb-current">Chapter</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="cafm-theory-detail-back-btn" class="btn btn-subtle" type="button">&larr; Back to Chapters</button>
+        </div>
+      </div>
+
+      <div class="subject-workspace-header">
+        <div>
+          <div id="cafm-theory-detail-badge" class="workspace-badge">Paper 524 &middot; CAFM Theory</div>
+          <h1 id="cafm-theory-detail-title" class="page-title">Chapter</h1>
+          <p id="cafm-theory-detail-desc" class="page-subtitle"></p>
+        </div>
+        <div id="cafm-theory-summary-pill" class="sections-summary-box"></div>
+      </div>
+
+      <div class="theory-toolbar">
+        <input
+          id="cafm-theory-search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search questions inside this chapter..."
+        />
+        <div class="theory-toolbar-actions">
+          <button id="cafm-theory-expand-all-btn" class="btn btn-xs btn-outline" type="button">Show All Answers</button>
+          <button id="cafm-theory-collapse-all-btn" class="btn btn-xs btn-subtle" type="button">Hide All Answers</button>
+        </div>
+      </div>
+
+      <div id="cafm-theory-questions-list" class="theory-questions-list"></div>
+    </section>
+  </main>
+
+  <!-- MODAL 1: ENTER YOUR NAME -> CS BEGIN & FUTURE CS CERTIFICATE -->
+  <div id="certificate-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="cert-modal-title">
+    <div class="modal-card modal-card-wide">
+      <button id="cert-modal-close-x" class="modal-close-x" type="button" aria-label="Close">&times;</button>
+
+      <!-- Step A: Name Entry -->
+      <div id="cert-step-input" class="cert-step">
+        <div class="cert-step-badge">NASH CS Executive</div>
+        <h2 id="cert-modal-title" class="modal-title">Enter Your Name</h2>
+        <p class="modal-desc">
+          Begin your Company Secretary Executive preparation and generate your official <strong>Future CS</strong> certificate.
+        </p>
+        <form id="name-entry-form" class="name-form">
+          <label class="form-label" for="student-name-input">Your Full Name</label>
+          <input
+            id="student-name-input"
+            class="text-input"
+            type="text"
+            placeholder="e.g., Ananya Sharma"
+            maxlength="60"
+            required
+          />
+          <div class="form-actions">
+            <button class="btn btn-gold btn-lg" type="submit">CS Begin &rarr;</button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Step B: CS Begin & Certificate -->
+      <div id="cert-step-display" class="cert-step hidden">
+        <div class="cs-begin-banner">
+          <span class="cs-begin-sparkle" aria-hidden="true">&#10022;</span>
+          <span>CS Begin!</span>
+          <span class="cs-begin-sparkle" aria-hidden="true">&#10022;</span>
+        </div>
+
+        <div id="printable-certificate" class="certificate-frame">
+          <div class="certificate-inner">
+            <div class="cert-top-seal">
+              <div class="cert-emblem">NASH CS EXECUTIVE</div>
+              <div class="cert-subtitle-small">CERTIFICATE OF ASPIRATION &amp; DEDICATION</div>
+            </div>
+
+            <p class="cert-presented-to">THIS CERTIFICATE IS PROUDLY PRESENTED TO</p>
+            <div id="cert-future-cs-name" class="cert-recipient">Future CS Student</div>
+            <p class="cert-body-copy">
+              for taking the decisive step to begin the <strong>Company Secretary Executive</strong> journey with discipline, integrity, and excellence under <strong>NASH CS Executive &middot; NASLA</strong>.
+            </p>
+
+            <div class="cert-footer-row">
+              <div class="cert-sign-block">
+                <div id="cert-date-value" class="cert-sign-val"></div>
+                <div class="cert-sign-label">Date Issued</div>
+              </div>
+              <div class="cert-gold-seal" aria-hidden="true">
+                <span>FUTURE</span>
+                <strong>CS</strong>
+              </div>
+              <div class="cert-sign-block">
+                <div class="cert-sign-val">NASH &middot; NASLA</div>
+                <div class="cert-sign-label">CS Executive Portal</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="cert-modal-actions">
+          <button id="cert-print-btn" class="btn btn-outline" type="button">Print / Save Certificate</button>
+          <button id="cert-edit-name-btn" class="btn btn-subtle" type="button">Change Name</button>
+          <button id="cert-come-out-btn" class="btn btn-navy" type="button">Come Out &amp; Continue &rarr;</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: UPLOAD DOCUMENT / ADD ATTEMPT -->
+  <div id="upload-modal" class="modal-overlay hidden" role="dialog" aria-modal="true" aria-labelledby="upload-modal-title">
+    <div class="modal-card">
+      <button id="upload-modal-close-x" class="modal-close-x" type="button" aria-label="Close">&times;</button>
+      <div class="cert-step-badge">Question Bank Builder</div>
+      <h2 id="upload-modal-title" class="modal-title">Upload Document &amp; Create Attempt</h2>
+      <p class="modal-desc">
+        Name your attempt (for example, <strong>June 25</strong> or <strong>December 26</strong>) and upload a question paper or guideline answer file (<code>.pdf</code>, <code>.txt</code>, or <code>.json</code>). We will organize it subject-wise automatically.
+      </p>
+      <form id="upload-attempt-form" class="upload-form">
+        <label class="form-label" for="upload-attempt-name">Attempt Name</label>
+        <input id="upload-attempt-name" class="text-input" type="text" placeholder="e.g., December 2026" required />
+
+        <label class="form-label" for="upload-subject-select">Subject (for single-subject documents)</label>
+        <select id="upload-subject-select" class="text-input">
+          <option value="auto">Auto-Detect Subjects (Full Group 1 Guideline Answers)</option>
+          <option value="522">Company Law &amp; Practice (522)</option>
+          <option value="523">Setting Up of Business, Industrial &amp; Labour Laws (523)</option>
+          <option value="524">Corporate Accounting &amp; Financial Management / CAFM (524)</option>
+          <option value="521">Jurisprudence, Interpretation &amp; General Laws / JIGL (521)</option>
+        </select>
+
+        <label class="form-label" for="upload-file-input">Choose Document (.pdf or .txt)</label>
+        <input id="upload-file-input" class="file-input" type="file" accept=".pdf,.txt,.md,.json" required />
+
+        <div id="upload-status-msg" class="upload-status hidden"></div>
+
+        <div class="form-actions">
+          <button id="upload-submit-btn" class="btn btn-gold" type="submit">Build Question Bank</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <script src="data/question-bank.js"></script>
+  <script src="data/company-law-sections.js"></script>
+  <script src="data/company-law-compendium.js"></script>
+  <script src="data/cafm-formulas.js"></script>
+  <script src="data/cafm-theory.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

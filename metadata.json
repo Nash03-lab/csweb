@@ -1,0 +1,8 @@
+{
+  "name": "NASH CS Executive — NASLA Question Bank & Guideline Answers",
+  "description": "Interactive ICSI CS Executive (Group 1) preparation portal with past attempt question papers, answer writing workspace, and official Guideline Answers.",
+  "requestFramePermissions": [],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
