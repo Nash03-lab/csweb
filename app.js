@@ -55,6 +55,11 @@
     cafmTheoryPartFilter: "ALL",
     cafmTheorySearch: "",
     cafmTheoryExpandedIds: new Set(),
+    selectedPyqSubjectKey: "jigl",
+    selectedJiglChapterId: null,
+    jiglAttemptFilter: "ALL",
+    jiglSearch: "",
+    jiglExpandedIds: new Set(),
     quoteIdx: 0,
     studentName: localStorage.getItem(STORAGE_KEYS.name) || "",
     drafts: loadJson(STORAGE_KEYS.drafts, {}),
@@ -62,9 +67,7 @@
     customAttempts: loadJson(STORAGE_KEYS.customAttempts, []),
     timerSeconds: 3 * 60 * 60,
     timerInterval: null,
-    certGeneratedThisOpen: false,
-    accessToken: null,
-    dateOfBirth: ""
+    certGeneratedThisOpen: false
   };
 
   function loadJson(key, fallback) {
@@ -104,15 +107,6 @@
 
   // DOM References
   const el = {
-    accessGate: document.getElementById("access-gate"),
-    accessGateForm: document.getElementById("access-gate-form"),
-    accessPromoInput: document.getElementById("access-promo-input"),
-    accessDobInput: document.getElementById("access-dob-input"),
-    accessGateError: document.getElementById("access-gate-error"),
-    accessGateSubmitBtn: document.getElementById("access-gate-submit-btn"),
-    gateThemeToggleBtn: document.getElementById("gate-theme-toggle-btn"),
-    gateThemeToggleIcon: document.getElementById("gate-theme-toggle-icon"),
-    gateThemeToggleLabel: document.getElementById("gate-theme-toggle-label"),
     cornerBrandBtn: document.getElementById("corner-brand-btn"),
     brandSubtitle: document.getElementById("brand-subtitle"),
     themeToggleBtn: document.getElementById("theme-toggle-btn"),
@@ -136,6 +130,10 @@
     exitQuoteClose: document.getElementById("exit-quote-close"),
     views: {
       home: document.getElementById("view-home"),
+      "pyq-hub": document.getElementById("view-pyq-hub"),
+      "pyq-chapter-subjects": document.getElementById("view-pyq-chapter-subjects"),
+      "jigl-pyq-chapters": document.getElementById("view-jigl-pyq-chapters"),
+      "jigl-pyq-detail": document.getElementById("view-jigl-pyq-detail"),
       attempts: document.getElementById("view-attempts"),
       subjects: document.getElementById("view-subjects"),
       questions: document.getElementById("view-questions"),
@@ -149,6 +147,30 @@
       "cafm-theory-chapters": document.getElementById("view-cafm-theory-chapters"),
       "cafm-theory-detail": document.getElementById("view-cafm-theory-detail")
     },
+    pyqHubGrid: document.getElementById("pyq-hub-grid"),
+    pyqChapterSubjectsBackBtn: document.getElementById("pyq-chapter-subjects-back-btn"),
+    pyqChapterSubjectsGrid: document.getElementById("pyq-chapter-subjects-grid"),
+    jiglPyqChaptersBackBtn: document.getElementById("jigl-pyq-chapters-back-btn"),
+    jiglChaptersCrumbSubject: document.getElementById("jigl-chapters-crumb-subject"),
+    jiglChaptersTitle: document.getElementById("jigl-chapters-title"),
+    jiglChaptersSubtitle: document.getElementById("jigl-chapters-subtitle"),
+    jiglChaptersDisclaimerWrap: document.getElementById("jigl-chapters-disclaimer-wrap"),
+    jiglChaptersDisclaimerBody: document.getElementById("jigl-chapters-disclaimer-body"),
+    jiglPyqChaptersGrid: document.getElementById("jigl-pyq-chapters-grid"),
+    jiglPyqDetailBackBtn: document.getElementById("jigl-pyq-detail-back-btn"),
+    jiglDetailCrumbSubject: document.getElementById("jigl-detail-crumb-subject"),
+    jiglPyqCrumbChapter: document.getElementById("jigl-pyq-crumb-chapter"),
+    jiglPyqDetailBadge: document.getElementById("jigl-pyq-detail-badge"),
+    jiglPyqDetailTitle: document.getElementById("jigl-pyq-detail-title"),
+    jiglPyqDetailDesc: document.getElementById("jigl-pyq-detail-desc"),
+    jiglPyqSummaryPill: document.getElementById("jigl-pyq-summary-pill"),
+    jiglDetailDisclaimerWrap: document.getElementById("jigl-detail-disclaimer-wrap"),
+    jiglDetailDisclaimerBody: document.getElementById("jigl-detail-disclaimer-body"),
+    jiglPyqSearchInput: document.getElementById("jigl-pyq-search-input"),
+    jiglPyqExpandAllBtn: document.getElementById("jigl-pyq-expand-all-btn"),
+    jiglPyqCollapseAllBtn: document.getElementById("jigl-pyq-collapse-all-btn"),
+    jiglAttemptFilters: document.getElementById("jigl-attempt-filters"),
+    jiglPyqQuestionsList: document.getElementById("jigl-pyq-questions-list"),
     sectionSubjectsGrid: document.getElementById("section-subjects-grid"),
     summaryCategoriesGrid: document.getElementById("summary-categories-grid"),
     summaryChaptersCrumbCat: document.getElementById("summary-chapters-crumb-cat"),
@@ -244,6 +266,8 @@
     if (opts.chapterId !== undefined) state.selectedChapterId = opts.chapterId;
     if (opts.cafmChapterId !== undefined) state.selectedCafmChapterId = opts.cafmChapterId;
     if (opts.cafmTheoryChapterId !== undefined) state.selectedCafmTheoryChapterId = opts.cafmTheoryChapterId;
+    if (opts.pyqSubjectKey !== undefined) state.selectedPyqSubjectKey = opts.pyqSubjectKey;
+    if (opts.jiglChapterId !== undefined) state.selectedJiglChapterId = opts.jiglChapterId;
 
     Object.entries(el.views).forEach(([key, section]) => {
       if (!section) return;
@@ -257,7 +281,16 @@
     });
 
     el.navHomeBtn.classList.toggle("active", view === "home");
-    el.navAttemptsBtn.classList.toggle("active", view === "attempts" || view === "subjects" || view === "questions");
+    el.navAttemptsBtn.classList.toggle(
+      "active",
+      view === "pyq-hub" ||
+        view === "pyq-chapter-subjects" ||
+        view === "jigl-pyq-chapters" ||
+        view === "jigl-pyq-detail" ||
+        view === "attempts" ||
+        view === "subjects" ||
+        view === "questions"
+    );
     el.navSectionsBtn.classList.toggle(
       "active",
       view === "section-subjects" ||
@@ -271,6 +304,10 @@
         view === "cafm-theory-detail"
     );
 
+    if (view === "pyq-hub") renderPyqHub();
+    if (view === "pyq-chapter-subjects") renderPyqChapterSubjects();
+    if (view === "jigl-pyq-chapters") renderJiglPyqChapters();
+    if (view === "jigl-pyq-detail") renderJiglPyqDetail();
     if (view === "attempts") renderAttempts();
     if (view === "subjects") renderSubjects();
     if (view === "questions") renderQuestions();
@@ -343,78 +380,11 @@
     }
 
     const isDark = normalized === "dark";
-    [
-      { btn: el.themeToggleBtn, icon: el.themeToggleIcon, label: el.themeToggleLabel },
-      { btn: el.gateThemeToggleBtn, icon: el.gateThemeToggleIcon, label: el.gateThemeToggleLabel }
-    ].forEach((pair) => {
-      if (!pair.btn) return;
-      pair.btn.setAttribute("aria-pressed", String(isDark));
-      pair.btn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
-      if (pair.icon) pair.icon.innerHTML = isDark ? "&#9728;" : "&#9790;";
-      if (pair.label) pair.label.textContent = isDark ? "Light" : "Dark";
-    });
-  }
-
-  function showGateError(message) {
-    if (!el.accessGateError) return;
-    el.accessGateError.textContent = message;
-    el.accessGateError.classList.remove("hidden");
-  }
-
-  function clearGateError() {
-    if (!el.accessGateError) return;
-    el.accessGateError.textContent = "";
-    el.accessGateError.classList.add("hidden");
-  }
-
-  async function handleAccessSubmit(e) {
-    e.preventDefault();
-    clearGateError();
-
-    const promoCode = el.accessPromoInput ? el.accessPromoInput.value.trim() : "";
-    const dateOfBirth = el.accessDobInput ? el.accessDobInput.value.trim() : "";
-
-    if (!promoCode) {
-      showGateError("Please enter your access promo code.");
-      if (el.accessPromoInput) el.accessPromoInput.focus();
-      return;
-    }
-
-    if (!dateOfBirth) {
-      showGateError("Please select your Date of Birth.");
-      if (el.accessDobInput) el.accessDobInput.focus();
-      return;
-    }
-
-    if (el.accessGateSubmitBtn) {
-      el.accessGateSubmitBtn.disabled = true;
-      el.accessGateSubmitBtn.textContent = "Verifying...";
-    }
-
-    try {
-      const resp = await fetch("/api/verify-access", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ promoCode, dateOfBirth })
-      });
-      const data = await resp.json().catch(() => ({}));
-      if (!resp.ok || !data.token) {
-        showGateError(data.error || "Access verification failed. Please check your promo code and Date of Birth.");
-        return;
-      }
-
-      state.accessToken = data.token;
-      state.dateOfBirth = data.dob || dateOfBirth;
-      document.body.classList.remove("is-locked");
-      if (el.accessGate) el.accessGate.classList.add("hidden");
-      window.scrollTo({ top: 0, behavior: "auto" });
-    } catch (_) {
-      showGateError("Unable to reach verification server. Please try again.");
-    } finally {
-      if (el.accessGateSubmitBtn) {
-        el.accessGateSubmitBtn.disabled = false;
-        el.accessGateSubmitBtn.textContent = "Verify & Enter Site →";
-      }
+    if (el.themeToggleBtn) {
+      el.themeToggleBtn.setAttribute("aria-pressed", String(isDark));
+      el.themeToggleBtn.setAttribute("aria-label", isDark ? "Switch to light theme" : "Switch to dark theme");
+      if (el.themeToggleIcon) el.themeToggleIcon.innerHTML = isDark ? "&#9728;" : "&#9790;";
+      if (el.themeToggleLabel) el.themeToggleLabel.textContent = isDark ? "Light" : "Dark";
     }
   }
 
@@ -450,6 +420,456 @@
     if (cameOut || state.certGeneratedThisOpen) {
       showExitQuoteBanner();
     }
+  }
+
+  // PYQ Hub -> Chapter Wise PYQ -> Subject -> Respective Chapters
+  const PYQ_CHAPTER_SUBJECTS = [
+    {
+      key: "jigl",
+      dataVar: "NASH_JIGL_CHAPTER_PYQ",
+      displayTitle: "JIGL",
+      paperCode: "521",
+      fullTitle: "Jurisprudence, Interpretation & General Laws",
+      coverage: "Covered up to June 2026"
+    },
+    {
+      key: "claw",
+      dataVar: "NASH_CLAW_CHAPTER_PYQ",
+      displayTitle: "Company Law & Practice",
+      paperCode: "522",
+      fullTitle: "Company Law & Practice",
+      coverage: "Covered up to June 2026"
+    },
+    {
+      key: "sbill",
+      dataVar: "NASH_SBILL_CHAPTER_PYQ",
+      displayTitle: "Setting Up of Business, Industrial & Labour Laws",
+      paperCode: "523",
+      fullTitle: "Setting Up of Business, Industrial & Labour Laws (SBILL)",
+      coverage: "Covered up to June 2026"
+    }
+  ];
+
+  function getSelectedPyqSubjectMeta() {
+    return PYQ_CHAPTER_SUBJECTS.find((s) => s.key === state.selectedPyqSubjectKey) || PYQ_CHAPTER_SUBJECTS[0];
+  }
+
+  function getPyqSubjectDataByMeta(meta) {
+    return (meta && window[meta.dataVar]) || null;
+  }
+
+  function getSelectedPyqSubjectData() {
+    return getPyqSubjectDataByMeta(getSelectedPyqSubjectMeta());
+  }
+
+  function getJiglPyqStats(subjectData) {
+    const chapters = (subjectData && subjectData.chapters) || [];
+    const totalQuestions = chapters.reduce((sum, ch) => sum + (ch.questions ? ch.questions.length : 0), 0);
+    return { totalChapters: chapters.length, totalQuestions };
+  }
+
+  function renderJiglDisclaimer(wrapEl, bodyEl, subjectData) {
+    if (!bodyEl) return;
+    const disc = subjectData && subjectData.weightageDisclaimer;
+    if (!disc) {
+      bodyEl.innerHTML = "";
+      if (wrapEl) wrapEl.classList.add("hidden");
+      return;
+    }
+    if (wrapEl) wrapEl.classList.remove("hidden");
+    bodyEl.innerHTML = `
+      <p><strong>Why This Matters:</strong> ${escapeHtml(disc.whyThisMatters)}</p>
+      <p><strong>The Catch:</strong> ${escapeHtml(disc.theCatch)}</p>
+      <p><strong>Smart Strategy:</strong> ${escapeHtml(disc.smartStrategy)}</p>
+    `;
+  }
+
+  function renderPyqHub() {
+    if (!el.pyqHubGrid) return;
+    el.pyqHubGrid.innerHTML = "";
+
+    const attempts = getAllAttempts();
+    const totalAttemptQuestions = attempts.reduce(
+      (sum, att) => sum + att.subjects.reduce((sSum, sub) => sSum + sub.questions.length, 0),
+      0
+    );
+
+    const loadedSubjects = PYQ_CHAPTER_SUBJECTS.filter((s) => {
+      const data = getPyqSubjectDataByMeta(s);
+      return data && data.chapters && data.chapters.length;
+    });
+    const totalChaptersAll = loadedSubjects.reduce((sum, s) => sum + getJiglPyqStats(getPyqSubjectDataByMeta(s)).totalChapters, 0);
+    const totalQuestionsAll = loadedSubjects.reduce((sum, s) => sum + getJiglPyqStats(getPyqSubjectDataByMeta(s)).totalQuestions, 0);
+
+    const cards = [
+      {
+        badgeLeft: `${attempts.length} Attempts`,
+        badgeRight: `${totalAttemptQuestions} Questions`,
+        title: "Attempt-Wise PYQ",
+        desc: "Browse full CS Executive exam attempts (June 2024 – June 2026), write practice answers, and verify against Guideline Answers.",
+        footer: "Open Exam Attempts",
+        badgeClass: "",
+        onOpen: () => navigateTo("attempts")
+      },
+      {
+        badgeLeft: `${loadedSubjects.length} Subjects`,
+        badgeRight: `${totalChaptersAll} Chapters · ${totalQuestionsAll} Qs`,
+        title: "Chapter Wise PYQ",
+        desc: "Practice segregated past exam questions chapter by chapter across JIGL, Company Law & Practice, and Setting Up of Business, Industrial & Labour Laws (covered up to June 2026).",
+        footer: "Open Chapter Wise PYQ",
+        badgeClass: "summary-category-card--gold",
+        onOpen: () => navigateTo("pyq-chapter-subjects")
+      }
+    ];
+
+    cards.forEach((item) => {
+      const card = document.createElement("article");
+      card.className = `summary-category-card ${item.badgeClass}`.trim();
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.innerHTML = `
+        <div>
+          <div class="card-badge-row">
+            <span class="pill-tag pill-tag-gold">${escapeHtml(item.badgeLeft)}</span>
+            <span class="pill-tag">${escapeHtml(item.badgeRight)}</span>
+          </div>
+          <h2 class="card-title">${escapeHtml(item.title)}</h2>
+          <p class="card-meta">${escapeHtml(item.desc)}</p>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>${escapeHtml(item.footer)}</span>
+            <span>Open &rarr;</span>
+          </div>
+        </div>
+      `;
+      card.addEventListener("click", item.onOpen);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          item.onOpen();
+        }
+      });
+      el.pyqHubGrid.appendChild(card);
+    });
+  }
+
+  function renderPyqChapterSubjects() {
+    if (!el.pyqChapterSubjectsGrid) return;
+    el.pyqChapterSubjectsGrid.innerHTML = "";
+
+    const available = PYQ_CHAPTER_SUBJECTS.filter((meta) => {
+      const data = getPyqSubjectDataByMeta(meta);
+      return data && data.chapters && data.chapters.length;
+    });
+
+    if (!available.length) {
+      el.pyqChapterSubjectsGrid.innerHTML = `<div class="hero-card">No chapter-wise PYQ data loaded.</div>`;
+      return;
+    }
+
+    available.forEach((meta) => {
+      const subjectData = getPyqSubjectDataByMeta(meta);
+      const stats = getJiglPyqStats(subjectData);
+      const card = document.createElement("article");
+      card.className = "subject-card";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.innerHTML = `
+        <div>
+          <div class="card-badge-row">
+            <span class="pill-tag pill-tag-gold">Paper ${escapeHtml(subjectData.subjectCode || meta.paperCode)}</span>
+            <span class="pill-tag">${stats.totalChapters} Chapters &middot; ${stats.totalQuestions} Qs</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(meta.displayTitle)}</h3>
+          <p class="card-meta">${escapeHtml(subjectData.subjectName || meta.fullTitle)} &mdash; ${escapeHtml(subjectData.subtitle || meta.coverage)}</p>
+        </div>
+        <div class="subject-pills-preview">
+          <span class="mini-sub-chip">${stats.totalChapters} Lessons</span>
+          <span class="mini-sub-chip">${stats.totalQuestions} Past Exam Questions</span>
+          <span class="mini-sub-chip">Till June 2026</span>
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>Open Respective Chapters</span>
+            <span>Open &rarr;</span>
+          </div>
+        </div>
+      `;
+
+      const openSubjectChapters = () => {
+        state.selectedJiglChapterId = null;
+        navigateTo("jigl-pyq-chapters", { pyqSubjectKey: meta.key });
+      };
+      card.addEventListener("click", openSubjectChapters);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openSubjectChapters();
+        }
+      });
+      el.pyqChapterSubjectsGrid.appendChild(card);
+    });
+  }
+
+  function renderJiglPyqChapters() {
+    const meta = getSelectedPyqSubjectMeta();
+    const subjectData = getPyqSubjectDataByMeta(meta);
+    renderJiglDisclaimer(el.jiglChaptersDisclaimerWrap, el.jiglChaptersDisclaimerBody, subjectData);
+
+    if (el.jiglChaptersCrumbSubject) el.jiglChaptersCrumbSubject.textContent = meta.displayTitle;
+    if (el.jiglChaptersTitle) el.jiglChaptersTitle.textContent = `${meta.displayTitle} — Chapter Wise PYQ`;
+    if (el.jiglChaptersSubtitle) {
+      const code = (subjectData && subjectData.subjectCode) || meta.paperCode;
+      el.jiglChaptersSubtitle.textContent = `${meta.fullTitle} (Paper ${code}) · ${meta.coverage}. Select a chapter to view its questions and click any question to reveal its answer.`;
+    }
+
+    if (!el.jiglPyqChaptersGrid) return;
+    el.jiglPyqChaptersGrid.innerHTML = "";
+
+    if (!subjectData || !subjectData.chapters || !subjectData.chapters.length) {
+      el.jiglPyqChaptersGrid.innerHTML = `<div class="hero-card">No chapters available for ${escapeHtml(meta.displayTitle)}.</div>`;
+      return;
+    }
+
+    subjectData.chapters.forEach((ch) => {
+      const lessonNum = ch.lessonNumber || ch.number;
+      const qCount = ch.questions ? ch.questions.length : 0;
+      const attemptChips = (ch.attempts || [])
+        .slice(0, 4)
+        .map((att) => `<span class="mini-sub-chip">${escapeHtml(att)}</span>`)
+        .join("");
+      const extraAttempts = (ch.attempts || []).length > 4 ? `<span class="mini-sub-chip">+${ch.attempts.length - 4} more</span>` : "";
+      const rightPill = ch.avgMarks
+        ? `Avg: ${escapeHtml(ch.avgMarks)} &middot; ${qCount} ${qCount === 1 ? "Question" : "Questions"}`
+        : `${qCount} ${qCount === 1 ? "Question" : "Questions"}`;
+
+      const card = document.createElement("article");
+      card.className = "attempt-card";
+      card.tabIndex = 0;
+      card.setAttribute("role", "button");
+      card.innerHTML = `
+        <div>
+          <div class="card-badge-row">
+            <span class="pill-tag pill-tag-gold">Lesson ${escapeHtml(lessonNum)}</span>
+            <span class="pill-tag">${rightPill}</span>
+          </div>
+          <h3 class="card-title">${escapeHtml(ch.title)}</h3>
+          <p class="card-meta">${escapeHtml(ch.subtitle || "")}</p>
+        </div>
+        <div class="subject-pills-preview">
+          ${attemptChips}${extraAttempts}
+        </div>
+        <div class="progress-wrap">
+          <div class="progress-label">
+            <span>View Questions (Click Q for Answer)</span>
+            <span>Open &rarr;</span>
+          </div>
+        </div>
+      `;
+
+      const openChapter = () => {
+        state.jiglAttemptFilter = "ALL";
+        state.jiglSearch = "";
+        state.jiglExpandedIds = new Set();
+        if (el.jiglPyqSearchInput) el.jiglPyqSearchInput.value = "";
+        navigateTo("jigl-pyq-detail", { pyqSubjectKey: meta.key, jiglChapterId: ch.id });
+      };
+
+      card.addEventListener("click", openChapter);
+      card.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" || e.key === " ") {
+          e.preventDefault();
+          openChapter();
+        }
+      });
+
+      el.jiglPyqChaptersGrid.appendChild(card);
+    });
+  }
+
+  function getFilteredJiglQuestions(chapter) {
+    if (!chapter || !chapter.questions) return [];
+    const query = state.jiglSearch.trim().toLowerCase();
+    return chapter.questions.filter((q) => {
+      if (state.jiglAttemptFilter !== "ALL" && q.attempt !== state.jiglAttemptFilter) return false;
+      if (query) {
+        const hay = `${q.number} ${q.questionLabel || ""} ${q.attempt || ""} ${q.context || ""} ${q.question || ""}`.toLowerCase();
+        if (!hay.includes(query)) return false;
+      }
+      return true;
+    });
+  }
+
+  function renderJiglPyqDetail() {
+    const meta = getSelectedPyqSubjectMeta();
+    const subjectData = getPyqSubjectDataByMeta(meta);
+    const chapters = (subjectData && subjectData.chapters) || [];
+    const chapter = chapters.find((ch) => ch.id === state.selectedJiglChapterId);
+    if (!chapter) {
+      navigateTo("jigl-pyq-chapters");
+      return;
+    }
+
+    const lessonNum = chapter.lessonNumber || chapter.number;
+    const code = (subjectData && subjectData.subjectCode) || meta.paperCode;
+
+    renderJiglDisclaimer(el.jiglDetailDisclaimerWrap, el.jiglDetailDisclaimerBody, subjectData);
+
+    if (el.jiglDetailCrumbSubject) el.jiglDetailCrumbSubject.textContent = meta.displayTitle;
+    if (el.jiglPyqDetailBackBtn) el.jiglPyqDetailBackBtn.innerHTML = `&larr; Back to ${escapeHtml(meta.displayTitle)} Chapters`;
+    el.jiglPyqCrumbChapter.textContent = `Lesson ${lessonNum}: ${chapter.title}`;
+    el.jiglPyqDetailBadge.textContent = chapter.avgMarks
+      ? `Paper ${code} · ${meta.displayTitle} · Lesson ${lessonNum} · Avg Weightage: ${chapter.avgMarks}`
+      : `Paper ${code} · ${meta.displayTitle} · Lesson ${lessonNum}`;
+    el.jiglPyqDetailTitle.textContent = chapter.title;
+    el.jiglPyqDetailDesc.textContent = `${chapter.subtitle || meta.fullTitle} — Click any question below to display its answer.`;
+
+    const totalQ = chapter.questions.length;
+    el.jiglPyqSummaryPill.innerHTML = `
+      <div class="sections-summary-num">${totalQ}</div>
+      <div class="sections-summary-label">${totalQ === 1 ? "Question" : "Questions"}${chapter.avgMarks ? ` &middot; ${escapeHtml(chapter.avgMarks)}` : ""}</div>
+    `;
+    el.jiglPyqSearchInput.placeholder = `Search questions inside Lesson ${lessonNum} (${chapter.title})...`;
+
+    // Render attempt filter pills dynamically for this chapter
+    if (el.jiglAttemptFilters) {
+      el.jiglAttemptFilters.innerHTML = "";
+      const attemptsList = ["ALL", ...(chapter.attempts || [])];
+      attemptsList.forEach((att) => {
+        const pill = document.createElement("button");
+        pill.type = "button";
+        pill.className = `filter-pill${state.jiglAttemptFilter === att ? " active" : ""}`;
+        pill.dataset.jiglAttempt = att;
+        if (att === "ALL") {
+          pill.textContent = `All Attempts (${totalQ})`;
+        } else {
+          const count = chapter.questions.filter((q) => q.attempt === att).length;
+          pill.textContent = `${att} (${count})`;
+        }
+        pill.addEventListener("click", () => {
+          state.jiglAttemptFilter = att;
+          renderJiglPyqDetail();
+        });
+        el.jiglAttemptFilters.appendChild(pill);
+      });
+    }
+
+    const filteredQuestions = getFilteredJiglQuestions(chapter);
+    el.jiglPyqQuestionsList.innerHTML = "";
+
+    if (!filteredQuestions.length) {
+      const empty = document.createElement("div");
+      empty.className = "hero-card";
+      empty.textContent = `No ${meta.displayTitle} questions matched your filter in Lesson ${lessonNum}.`;
+      el.jiglPyqQuestionsList.appendChild(empty);
+      return;
+    }
+
+    filteredQuestions.forEach((q) => {
+      const isExpanded = state.jiglExpandedIds.has(q.id);
+
+      const card = document.createElement("article");
+      card.className = `theory-question-card${isExpanded ? " is-expanded" : ""}`;
+
+      const btn = document.createElement("button");
+      btn.type = "button";
+      btn.className = "theory-question-btn";
+      btn.setAttribute("aria-expanded", String(isExpanded));
+
+      const left = document.createElement("span");
+      left.className = "theory-question-left pyq-question-left";
+
+      const numBadge = document.createElement("span");
+      numBadge.className = "theory-q-num";
+      numBadge.textContent = `Q${q.number}`;
+
+      const qContentWrap = document.createElement("span");
+      qContentWrap.className = "pyq-q-content-wrap";
+
+      const metaRow = document.createElement("span");
+      metaRow.className = "pyq-q-meta";
+
+      const attemptPill = document.createElement("span");
+      attemptPill.className = "pyq-attempt-pill";
+      attemptPill.textContent = q.attempt;
+      metaRow.appendChild(attemptPill);
+
+      if (q.questionLabel) {
+        const labelSpan = document.createElement("span");
+        labelSpan.className = "pyq-label-meta";
+        labelSpan.textContent = q.questionLabel;
+        metaRow.appendChild(labelSpan);
+      }
+
+      if (q.marks) {
+        const marksPill = document.createElement("span");
+        marksPill.className = "pyq-marks-pill";
+        marksPill.textContent = q.marks;
+        metaRow.appendChild(marksPill);
+      }
+
+      qContentWrap.appendChild(metaRow);
+
+      if (q.context) {
+        const ctxBox = document.createElement("span");
+        ctxBox.className = "pyq-context-box";
+        ctxBox.textContent = `Case Context: ${q.context}`;
+        qContentWrap.appendChild(ctxBox);
+      }
+
+      const qText = document.createElement("span");
+      qText.className = "theory-q-text";
+      qText.textContent = q.question;
+      qContentWrap.appendChild(qText);
+
+      left.appendChild(numBadge);
+      left.appendChild(qContentWrap);
+
+      const right = document.createElement("span");
+      right.className = "theory-q-toggle-hint";
+      right.textContent = isExpanded ? "Hide Answer ▲" : "View Answer ▼";
+
+      btn.appendChild(left);
+      btn.appendChild(right);
+
+      const answerPanel = document.createElement("div");
+      answerPanel.className = `theory-answer-panel${isExpanded ? "" : " hidden"}`;
+
+      const ansHeader = document.createElement("div");
+      ansHeader.className = "theory-answer-label";
+      ansHeader.textContent = "Answer";
+      answerPanel.appendChild(ansHeader);
+
+      const ansBody = document.createElement("div");
+      ansBody.className = "theory-answer-body";
+      (q.blocks || []).forEach((blk) => {
+        const node = renderTheoryAnswerBlock(blk);
+        if (node) ansBody.appendChild(node);
+      });
+      answerPanel.appendChild(ansBody);
+
+      btn.addEventListener("click", () => {
+        const willOpen = answerPanel.classList.contains("hidden");
+        if (willOpen) {
+          state.jiglExpandedIds.add(q.id);
+          answerPanel.classList.remove("hidden");
+          card.classList.add("is-expanded");
+          btn.setAttribute("aria-expanded", "true");
+          right.textContent = "Hide Answer ▲";
+        } else {
+          state.jiglExpandedIds.delete(q.id);
+          answerPanel.classList.add("hidden");
+          card.classList.remove("is-expanded");
+          btn.setAttribute("aria-expanded", "false");
+          right.textContent = "View Answer ▼";
+        }
+      });
+
+      card.appendChild(btn);
+      card.appendChild(answerPanel);
+      el.jiglPyqQuestionsList.appendChild(card);
+    });
   }
 
   // Render Attempts
@@ -658,7 +1078,7 @@
     }
 
     // Filter pills active state
-    document.querySelectorAll(".filter-pill").forEach((btn) => {
+    document.querySelectorAll(".part-filters .filter-pill").forEach((btn) => {
       btn.classList.toggle("active", btn.dataset.part === state.partFilter);
     });
 
@@ -1733,6 +2153,17 @@
       return ul;
     }
 
+    if (blk.type === "ol") {
+      const ol = document.createElement("ol");
+      ol.className = "theory-answer-list theory-answer-ol";
+      (blk.items || []).forEach((itemText) => {
+        const li = document.createElement("li");
+        li.textContent = itemText;
+        ol.appendChild(li);
+      });
+      return ol;
+    }
+
     if (blk.type === "formula") {
       const box = document.createElement("div");
       box.className = "theory-formula-box";
@@ -2032,7 +2463,6 @@
         fd.append("file", file);
         const resp = await fetch("/api/upload-pdf", {
           method: "POST",
-          headers: state.accessToken ? { Authorization: `Bearer ${state.accessToken}` } : {},
           body: fd
         });
         if (!resp.ok) throw new Error(await resp.text());
@@ -2085,34 +2515,33 @@
     };
 
     if (el.themeToggleBtn) el.themeToggleBtn.addEventListener("click", toggleTheme);
-    if (el.gateThemeToggleBtn) el.gateThemeToggleBtn.addEventListener("click", toggleTheme);
-
-    if (el.accessDobInput) {
-      const todayIso = new Date().toISOString().split("T")[0];
-      el.accessDobInput.setAttribute("max", todayIso);
-    }
-
-    if (el.accessGateForm) {
-      el.accessGateForm.addEventListener("submit", handleAccessSubmit);
-    }
 
     // Top-left corner: NASH CS Executive -> Enter Name -> CS Begin & Future CS Certificate
     el.cornerBrandBtn.addEventListener("click", () => openCertificateModal(false));
     el.homeOpenCertBtn.addEventListener("click", () => openCertificateModal(false));
 
-    // Top-right corner: NASLA -> Click Here -> Attempts
-    el.cornerNaslaBtn.addEventListener("click", () => navigateTo("attempts"));
-    // Home below motivational quotes: NASLA Click Here -> Attempts, Chapter-wise Section -> Section Subjects
-    el.homeNaslaClickHereBtn.addEventListener("click", () => navigateTo("attempts"));
+    // Top-right corner: NASLA -> Click Here -> PYQ Hub
+    el.cornerNaslaBtn.addEventListener("click", () => navigateTo("pyq-hub"));
+    // Home below motivational quotes: NASLA Click Here -> PYQ Hub, Summary -> Section Subjects
+    el.homeNaslaClickHereBtn.addEventListener("click", () => navigateTo("pyq-hub"));
     el.homeSectionsClickHereBtn.addEventListener("click", () => navigateTo("section-subjects"));
 
     // Header nav & breadcrumbs
     el.navHomeBtn.addEventListener("click", () => navigateTo("home"));
-    el.navAttemptsBtn.addEventListener("click", () => navigateTo("attempts"));
+    el.navAttemptsBtn.addEventListener("click", () => navigateTo("pyq-hub"));
     el.navSectionsBtn.addEventListener("click", () => navigateTo("section-subjects"));
     document.querySelectorAll("[data-nav]").forEach((btn) => {
       btn.addEventListener("click", () => navigateTo(btn.dataset.nav));
     });
+    if (el.pyqChapterSubjectsBackBtn) {
+      el.pyqChapterSubjectsBackBtn.addEventListener("click", () => navigateTo("pyq-hub"));
+    }
+    if (el.jiglPyqChaptersBackBtn) {
+      el.jiglPyqChaptersBackBtn.addEventListener("click", () => navigateTo("pyq-chapter-subjects"));
+    }
+    if (el.jiglPyqDetailBackBtn) {
+      el.jiglPyqDetailBackBtn.addEventListener("click", () => navigateTo("jigl-pyq-chapters"));
+    }
     el.questionsCrumbAttempt.addEventListener("click", () => {
       navigateTo("subjects", { attemptId: state.selectedAttemptId });
     });
@@ -2195,6 +2624,28 @@
       state.cafmTheoryExpandedIds.clear();
       renderCafmTheoryDetail();
     });
+    if (el.jiglPyqSearchInput) {
+      el.jiglPyqSearchInput.addEventListener("input", (e) => {
+        state.jiglSearch = e.target.value;
+        renderJiglPyqDetail();
+      });
+    }
+    if (el.jiglPyqExpandAllBtn) {
+      el.jiglPyqExpandAllBtn.addEventListener("click", () => {
+        const subjectData = getSelectedPyqSubjectData();
+        const chapters = (subjectData && subjectData.chapters) || [];
+        const chapter = chapters.find((ch) => ch.id === state.selectedJiglChapterId);
+        if (!chapter) return;
+        getFilteredJiglQuestions(chapter).forEach((q) => state.jiglExpandedIds.add(q.id));
+        renderJiglPyqDetail();
+      });
+    }
+    if (el.jiglPyqCollapseAllBtn) {
+      el.jiglPyqCollapseAllBtn.addEventListener("click", () => {
+        state.jiglExpandedIds.clear();
+        renderJiglPyqDetail();
+      });
+    }
     document.querySelectorAll("[data-theory-part]").forEach((btn) => {
       btn.addEventListener("click", () => {
         state.cafmTheoryPartFilter = btn.dataset.theoryPart;

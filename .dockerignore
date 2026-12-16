@@ -1,0 +1,4 @@
+.aistudio
+.git
+npm-debug.log*
+.DS_Store

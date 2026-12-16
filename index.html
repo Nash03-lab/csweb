@@ -27,72 +27,7 @@
   </script>
   <link rel="stylesheet" href="styles.css" />
 </head>
-<body class="is-locked">
-  <!-- Access Gate Overlay (Promo Code + Date of Birth) -->
-  <section id="access-gate" class="access-gate" role="dialog" aria-modal="true" aria-labelledby="access-gate-title">
-    <div class="access-gate-topbar">
-      <button
-        id="gate-theme-toggle-btn"
-        class="theme-toggle-btn gate-theme-toggle-btn"
-        type="button"
-        aria-label="Switch to dark theme"
-        aria-pressed="false"
-        title="Toggle Dark / Light Theme"
-      >
-        <span id="gate-theme-toggle-icon" class="theme-toggle-icon" aria-hidden="true">&#9790;</span>
-        <span id="gate-theme-toggle-label" class="theme-toggle-label">Dark</span>
-      </button>
-    </div>
-
-    <div class="access-gate-card">
-      <div class="access-gate-brand">
-        <span class="brand-crest access-gate-crest" aria-hidden="true">CS</span>
-        <div>
-          <div class="access-gate-brand-name">NASH CS Executive</div>
-          <div class="access-gate-brand-sub">NASLA Question Bank &amp; Company Law Portal</div>
-        </div>
-      </div>
-
-      <h1 id="access-gate-title" class="access-gate-title">Member Access Verification</h1>
-      <p class="access-gate-desc">
-        Enter your access promo code and Date of Birth to unlock the CS Executive PYQ bank, answer-writing workspace, and Company Law Summary.
-      </p>
-
-      <form id="access-gate-form" class="access-gate-form" novalidate>
-        <div class="gate-field">
-          <label class="form-label" for="access-promo-input">Promo Code</label>
-          <input
-            id="access-promo-input"
-            class="text-input gate-promo-input"
-            type="text"
-            autocomplete="off"
-            spellcheck="false"
-            placeholder="Enter access promo code"
-            maxlength="64"
-            required
-          />
-        </div>
-
-        <div class="gate-field">
-          <label class="form-label" for="access-dob-input">Date of Birth</label>
-          <input
-            id="access-dob-input"
-            class="text-input"
-            type="date"
-            min="1930-01-01"
-            required
-          />
-        </div>
-
-        <div id="access-gate-error" class="access-gate-error hidden" role="alert"></div>
-
-        <button id="access-gate-submit-btn" class="btn btn-gold btn-lg access-gate-submit" type="submit">
-          Verify &amp; Enter Site &rarr;
-        </button>
-      </form>
-    </div>
-  </section>
-
+<body>
   <!-- Top Header Bar -->
   <header class="site-header">
     <!-- Top-Left Corner: NASH CS Executive (Click to Enter Name & Get Future CS Certificate) -->
@@ -215,13 +150,143 @@
       </section>
     </section>
 
+    <!-- VIEW 2A: PYQ HUB (ATTEMPT-WISE PYQ / CHAPTER-WISE PYQ) -->
+    <section id="view-pyq-hub" class="view view-pyq-hub hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">PYQ</span>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">PYQ &mdash; Past Year Questions</h1>
+        <p class="page-subtitle">
+          Choose Attempt-Wise PYQ for full exam papers &amp; answer-writing practice, or Chapter-Wise PYQ to drill questions lesson by lesson.
+        </p>
+      </div>
+
+      <div id="pyq-hub-grid" class="summary-categories-grid cafm-categories-grid"></div>
+    </section>
+
+    <!-- VIEW 2B: CHAPTER-WISE PYQ — SUBJECT SELECTION (JIGL) -->
+    <section id="view-pyq-chapter-subjects" class="view view-pyq-chapter-subjects hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="pyq-hub" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">Chapter Wise PYQ</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="pyq-chapter-subjects-back-btn" class="btn btn-subtle" type="button">&larr; Back to PYQ</button>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 class="page-title">Chapter Wise PYQ</h1>
+        <p class="page-subtitle">
+          Select a subject below to browse past examination questions segregated by chapter.
+        </p>
+      </div>
+
+      <div id="pyq-chapter-subjects-grid" class="subjects-grid"></div>
+    </section>
+
+    <!-- VIEW 2C: CHAPTER-WISE PYQ — RESPECTIVE CHAPTERS -->
+    <section id="view-jigl-pyq-chapters" class="view view-jigl-pyq-chapters hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="pyq-hub" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="pyq-chapter-subjects" type="button">Chapter Wise PYQ</button>
+          <span class="crumb-sep">/</span>
+          <span id="jigl-chapters-crumb-subject" class="crumb-current">JIGL</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="jigl-pyq-chapters-back-btn" class="btn btn-subtle" type="button">&larr; Back to Subjects</button>
+        </div>
+      </div>
+
+      <div class="page-intro">
+        <h1 id="jigl-chapters-title" class="page-title">JIGL &mdash; Chapter Wise PYQ</h1>
+        <p id="jigl-chapters-subtitle" class="page-subtitle">
+          Jurisprudence, Interpretation &amp; General Laws (Paper 521) &middot; Covered up to June 2026. Select a chapter to view its questions and click any question to reveal its answer.
+        </p>
+      </div>
+
+      <details id="jigl-chapters-disclaimer-wrap" class="pyq-weightage-disclaimer">
+        <summary class="pyq-disclaimer-summary">Important Note on Chapter-Wise Weightage &amp; Exam Trends</summary>
+        <div id="jigl-chapters-disclaimer-body" class="pyq-disclaimer-body"></div>
+      </details>
+
+      <div id="jigl-pyq-chapters-grid" class="attempts-grid"></div>
+    </section>
+
+    <!-- VIEW 2D: CHAPTER-WISE PYQ — JIGL RESPECTIVE CHAPTER DETAIL (QUESTIONS -> CLICK FOR ANSWER) -->
+    <section id="view-jigl-pyq-detail" class="view view-jigl-pyq-detail hidden">
+      <div class="view-topbar">
+        <div class="breadcrumbs">
+          <button class="crumb-link" data-nav="home" type="button">Home</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="pyq-hub" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="pyq-chapter-subjects" type="button">Chapter Wise PYQ</button>
+          <span class="crumb-sep">/</span>
+          <button id="jigl-detail-crumb-subject" class="crumb-link" data-nav="jigl-pyq-chapters" type="button">JIGL</button>
+          <span class="crumb-sep">/</span>
+          <span id="jigl-pyq-crumb-chapter" class="crumb-current">Chapter</span>
+        </div>
+        <div class="topbar-actions">
+          <button id="jigl-pyq-detail-back-btn" class="btn btn-subtle" type="button">&larr; Back to Chapters</button>
+        </div>
+      </div>
+
+      <div class="subject-workspace-header">
+        <div>
+          <div id="jigl-pyq-detail-badge" class="workspace-badge">Paper 521 &middot; JIGL</div>
+          <h1 id="jigl-pyq-detail-title" class="page-title">Lesson</h1>
+          <p id="jigl-pyq-detail-desc" class="page-subtitle"></p>
+        </div>
+        <div id="jigl-pyq-summary-pill" class="sections-summary-box"></div>
+      </div>
+
+      <details id="jigl-detail-disclaimer-wrap" class="pyq-weightage-disclaimer">
+        <summary class="pyq-disclaimer-summary">Chapter Weightage &amp; Preparation Strategy Note</summary>
+        <div id="jigl-detail-disclaimer-body" class="pyq-disclaimer-body"></div>
+      </details>
+
+      <div class="theory-toolbar">
+        <input
+          id="jigl-pyq-search-input"
+          class="search-input"
+          type="search"
+          placeholder="Search questions inside this chapter..."
+        />
+        <div class="theory-toolbar-actions">
+          <button id="jigl-pyq-expand-all-btn" class="btn btn-xs btn-outline" type="button">Show All Answers</button>
+          <button id="jigl-pyq-collapse-all-btn" class="btn btn-xs btn-subtle" type="button">Hide All Answers</button>
+        </div>
+      </div>
+
+      <div id="jigl-attempt-filters" class="chapter-filter-pills jigl-attempt-filters" role="tablist" aria-label="Filter JIGL questions by attempt"></div>
+
+      <div id="jigl-pyq-questions-list" class="theory-questions-list"></div>
+    </section>
+
     <!-- VIEW 2: ATTEMPTS LIST -->
     <section id="view-attempts" class="view view-attempts hidden">
       <div class="view-topbar">
         <div class="breadcrumbs">
           <button class="crumb-link" data-nav="home" type="button">Home</button>
           <span class="crumb-sep">/</span>
-          <span class="crumb-current">NASLA &middot; PYQ</span>
+          <button class="crumb-link" data-nav="pyq-hub" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <span class="crumb-current">Attempt-Wise PYQ</span>
         </div>
         <div class="topbar-actions">
           <button id="open-upload-modal-btn" class="btn btn-outline" type="button">+ Upload Attempt Document</button>
@@ -254,7 +319,9 @@
         <div class="breadcrumbs">
           <button class="crumb-link" data-nav="home" type="button">Home</button>
           <span class="crumb-sep">/</span>
-          <button class="crumb-link" data-nav="attempts" type="button">PYQ</button>
+          <button class="crumb-link" data-nav="pyq-hub" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="attempts" type="button">Attempt-Wise PYQ</button>
           <span class="crumb-sep">/</span>
           <span id="subjects-crumb-attempt" class="crumb-current">Attempt</span>
         </div>
@@ -279,7 +346,9 @@
         <div class="breadcrumbs">
           <button class="crumb-link" data-nav="home" type="button">Home</button>
           <span class="crumb-sep">/</span>
-          <button class="crumb-link" data-nav="attempts" type="button">PYQ</button>
+          <button class="crumb-link" data-nav="pyq-hub" type="button">PYQ</button>
+          <span class="crumb-sep">/</span>
+          <button class="crumb-link" data-nav="attempts" type="button">Attempt-Wise PYQ</button>
           <span class="crumb-sep">/</span>
           <button id="questions-crumb-attempt" class="crumb-link" type="button">Attempt</button>
           <span class="crumb-sep">/</span>
@@ -725,6 +794,9 @@
   <script src="data/company-law-compendium.js"></script>
   <script src="data/cafm-formulas.js"></script>
   <script src="data/cafm-theory.js"></script>
+  <script src="data/jigl-chapter-pyq.js"></script>
+  <script src="data/sbill-chapter-pyq.js"></script>
+  <script src="data/company-law-chapter-pyq.js"></script>
   <script src="app.js"></script>
 </body>
 </html>

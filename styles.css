@@ -2014,167 +2014,6 @@ body {
 }
 
 /* =========================================================
-   ACCESS GATE (Promo Code + Date of Birth)
-   ========================================================= */
-body.is-locked .site-header,
-body.is-locked #exit-quote-banner,
-body.is-locked #app-main,
-body.is-locked #certificate-modal,
-body.is-locked #upload-modal {
-  display: none !important;
-}
-
-.access-gate {
-  min-height: 100vh;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 28px 20px 44px;
-  position: relative;
-  background: radial-gradient(circle at 18% 12%, rgba(158, 27, 50, 0.12) 0%, transparent 48%),
-    radial-gradient(circle at 85% 84%, rgba(223, 178, 86, 0.12) 0%, transparent 45%),
-    var(--bg);
-}
-
-.access-gate-topbar {
-  position: fixed;
-  top: 16px;
-  right: 20px;
-  z-index: 20;
-}
-
-.gate-theme-toggle-btn {
-  background: var(--surface);
-  color: var(--crimson-dark);
-  border-color: var(--border-strong);
-  box-shadow: var(--shadow-sm);
-}
-
-.gate-theme-toggle-btn:hover {
-  background: var(--crimson-soft);
-  border-color: var(--crimson);
-}
-
-.gate-theme-toggle-btn .theme-toggle-icon {
-  color: var(--crimson);
-}
-
-.access-gate-card {
-  width: 100%;
-  max-width: 460px;
-  background: var(--surface);
-  border: 1px solid var(--border);
-  border-radius: 20px;
-  padding: 34px 32px;
-  box-shadow: var(--shadow-lg);
-}
-
-.access-gate-brand {
-  display: flex;
-  align-items: center;
-  gap: 13px;
-  padding-bottom: 18px;
-  margin-bottom: 20px;
-  border-bottom: 1px solid var(--border);
-}
-
-.access-gate-crest {
-  width: 44px;
-  height: 44px;
-  font-size: 16px;
-}
-
-.access-gate-brand-name {
-  font-family: var(--font-serif);
-  font-size: 18px;
-  font-weight: 700;
-  color: var(--crimson-deep);
-  line-height: 1.2;
-}
-
-.access-gate-brand-sub {
-  font-size: 12px;
-  color: var(--text-muted);
-  margin-top: 2px;
-}
-
-.access-gate-title {
-  margin: 0 0 8px;
-  font-family: var(--font-serif);
-  font-size: 26px;
-  font-weight: 700;
-  color: var(--crimson-deep);
-  text-wrap: balance;
-}
-
-.access-gate-desc {
-  margin: 0 0 22px;
-  font-size: 14px;
-  color: var(--text-muted);
-  line-height: 1.6;
-}
-
-.access-gate-form {
-  display: flex;
-  flex-direction: column;
-  gap: 14px;
-}
-
-.gate-field .form-label {
-  margin-top: 0;
-}
-
-.gate-promo-input {
-  text-transform: uppercase;
-  letter-spacing: 0.9px;
-  font-weight: 700;
-  font-family: var(--font-mono);
-}
-
-.access-gate-error {
-  padding: 10px 13px;
-  border-radius: var(--radius-sm);
-  background: #fdecec;
-  border: 1px solid #f4b7b7;
-  color: #9e1c1c;
-  font-size: 13px;
-  font-weight: 600;
-}
-
-.access-gate-submit {
-  width: 100%;
-  margin-top: 6px;
-}
-
-[data-theme="dark"] .access-gate {
-  background: radial-gradient(circle at 18% 12%, rgba(227, 59, 88, 0.18) 0%, transparent 48%),
-    radial-gradient(circle at 85% 84%, rgba(223, 178, 86, 0.08) 0%, transparent 45%),
-    var(--bg);
-}
-
-[data-theme="dark"] .gate-theme-toggle-btn {
-  background: var(--surface);
-  color: #f7e4e8;
-  border-color: var(--border-strong);
-}
-
-[data-theme="dark"] .gate-theme-toggle-btn .theme-toggle-icon {
-  color: #f4dca0;
-}
-
-[data-theme="dark"] .access-gate-brand-name,
-[data-theme="dark"] .access-gate-title {
-  color: #fdf1f3;
-}
-
-[data-theme="dark"] .access-gate-error {
-  background: rgba(220, 38, 38, 0.2);
-  border-color: rgba(248, 113, 113, 0.45);
-  color: #fecaca;
-}
-
-/* =========================================================
    CAFM FORMULAS — Stacked Mathematical Fractions & Notes
    ========================================================= */
 .cafm-formulas-table td.col-formula {
@@ -2629,6 +2468,148 @@ body.is-locked #upload-modal {
     gap: 10px;
     padding: 14px 16px;
   }
+}
+
+/* =========================================================
+   JIGL CHAPTER-WISE PYQ — METADATA, CONTEXT & DISCLAIMER
+   ========================================================= */
+.pyq-weightage-disclaimer {
+  background: var(--surface-tint);
+  border: 1px solid rgba(158, 27, 50, 0.24);
+  border-radius: var(--radius-md);
+  padding: 12px 18px;
+  margin-bottom: 20px;
+  box-shadow: var(--shadow-sm);
+}
+
+.pyq-disclaimer-summary {
+  cursor: pointer;
+  font-size: 13px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.7px;
+  color: var(--crimson);
+  list-style: none;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.pyq-disclaimer-summary::after {
+  content: "▾";
+  font-size: 14px;
+  transition: transform 0.16s ease;
+}
+
+.pyq-weightage-disclaimer[open] .pyq-disclaimer-summary::after {
+  transform: rotate(180deg);
+}
+
+.pyq-disclaimer-body {
+  margin-top: 10px;
+  padding-top: 10px;
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  font-size: 13.5px;
+  color: var(--text);
+}
+
+.pyq-disclaimer-body p {
+  margin: 0;
+}
+
+.pyq-question-left {
+  align-items: flex-start;
+}
+
+.pyq-q-content-wrap {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  flex: 1;
+}
+
+.pyq-q-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.pyq-attempt-pill {
+  font-size: 11px;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.6px;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--gold-soft);
+  border: 1px solid rgba(169, 115, 25, 0.35);
+  color: #7c510a;
+}
+
+.pyq-label-meta {
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--text-muted);
+}
+
+.pyq-marks-pill {
+  font-size: 11px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 5px;
+  background: var(--surface-muted);
+  border: 1px solid var(--border-strong);
+  color: var(--crimson-dark);
+}
+
+.pyq-context-box {
+  display: block;
+  padding: 9px 12px;
+  border-radius: var(--radius-sm);
+  background: var(--surface-muted);
+  border-left: 3px solid var(--gold);
+  font-size: 13px;
+  line-height: 1.5;
+  color: var(--text-muted);
+}
+
+.theory-answer-ol {
+  list-style-type: decimal;
+}
+
+.jigl-attempt-filters {
+  margin-bottom: 18px;
+}
+
+[data-theme="dark"] .pyq-weightage-disclaimer {
+  background: #1b0c12;
+  border-color: rgba(227, 59, 88, 0.32);
+}
+
+[data-theme="dark"] .pyq-disclaimer-summary {
+  color: #ff94a6;
+}
+
+[data-theme="dark"] .pyq-attempt-pill {
+  background: rgba(223, 178, 86, 0.16);
+  border-color: rgba(223, 178, 86, 0.4);
+  color: #f6dc9c;
+}
+
+[data-theme="dark"] .pyq-marks-pill {
+  background: #28131a;
+  border-color: var(--border-strong);
+  color: #ffdbe1;
+}
+
+[data-theme="dark"] .pyq-context-box {
+  background: #170a0f;
+  color: #d8bfc5;
 }
 
 @media (max-width: 640px) {
