@@ -11,6 +11,7 @@
     "lint": "node --check server.js && node --check app.js && node --check company-law-sections.js && node --check company-law-compendium.js && node --check cafm-formulas.js && node --check cafm-theory.js && node --check jigl-chapter-pyq.js && node --check sbill-chapter-pyq.js && node --check company-law-chapter-pyq.js"
   },
   "dependencies": {
+    "@google/genai": "^3.11.1",
     "express": "^5.3.0",
     "multer": "^2.5.0",
     "unpdf": "^3.0.0"

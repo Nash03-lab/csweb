@@ -789,6 +789,57 @@
     </div>
   </div>
 
+  <!-- Floating AI Study Assistant Chatbot -->
+  <button
+    id="chatbot-fab"
+    class="chatbot-fab"
+    type="button"
+    aria-label="Open CS Study Assistant"
+    aria-expanded="false"
+    aria-controls="chatbot-drawer"
+    title="Ask CS Study Assistant"
+  >
+    <svg class="chatbot-fab-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+      <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"></path>
+    </svg>
+    <span class="chatbot-fab-label">CS Study Bot</span>
+  </button>
+
+  <aside
+    id="chatbot-drawer"
+    class="chatbot-drawer hidden"
+    role="dialog"
+    aria-label="CS Executive Study Assistant"
+  >
+    <div class="chatbot-header">
+      <div class="chatbot-header-title-wrap">
+        <span class="chatbot-crest" aria-hidden="true">CS</span>
+        <div>
+          <h2 class="chatbot-title">CS Study Assistant</h2>
+          <p class="chatbot-subtitle">Company Law &middot; SBILL &middot; CAFM &middot; JIGL</p>
+        </div>
+      </div>
+      <div class="chatbot-header-actions">
+        <button id="chatbot-clear-btn" class="chatbot-icon-btn" type="button" title="Start New Chat">New</button>
+        <button id="chatbot-close-btn" class="chatbot-icon-btn chatbot-close-btn" type="button" aria-label="Close chat">&times;</button>
+      </div>
+    </div>
+
+    <div id="chatbot-messages" class="chatbot-messages" aria-live="polite"></div>
+
+    <form id="chatbot-form" class="chatbot-form">
+      <textarea
+        id="chatbot-input"
+        class="chatbot-input"
+        rows="1"
+        maxlength="4000"
+        placeholder="Ask any section, case law, formula, or PYQ doubt..."
+        aria-label="Type your CS Executive study question"
+      ></textarea>
+      <button id="chatbot-send-btn" class="btn btn-gold chatbot-send-btn" type="submit">Send</button>
+    </form>
+  </aside>
+
   <script src="data/question-bank.js"></script>
   <script src="data/company-law-sections.js"></script>
   <script src="data/company-law-compendium.js"></script>

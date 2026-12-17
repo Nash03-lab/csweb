@@ -67,7 +67,10 @@
     customAttempts: loadJson(STORAGE_KEYS.customAttempts, []),
     timerSeconds: 3 * 60 * 60,
     timerInterval: null,
-    certGeneratedThisOpen: false
+    certGeneratedThisOpen: false,
+    chatOpen: false,
+    chatBusy: false,
+    chatMessages: []
   };
 
   function loadJson(key, fallback) {
@@ -253,7 +256,16 @@
     uploadSubjectSelect: document.getElementById("upload-subject-select"),
     uploadFileInput: document.getElementById("upload-file-input"),
     uploadStatusMsg: document.getElementById("upload-status-msg"),
-    uploadSubmitBtn: document.getElementById("upload-submit-btn")
+    uploadSubmitBtn: document.getElementById("upload-submit-btn"),
+    // Chatbot
+    chatbotFab: document.getElementById("chatbot-fab"),
+    chatbotDrawer: document.getElementById("chatbot-drawer"),
+    chatbotCloseBtn: document.getElementById("chatbot-close-btn"),
+    chatbotClearBtn: document.getElementById("chatbot-clear-btn"),
+    chatbotMessages: document.getElementById("chatbot-messages"),
+    chatbotForm: document.getElementById("chatbot-form"),
+    chatbotInput: document.getElementById("chatbot-input"),
+    chatbotSendBtn: document.getElementById("chatbot-send-btn")
   };
 
   // Navigation
@@ -2677,6 +2689,274 @@
       if (e.target === el.uploadModal) el.uploadModal.classList.add("hidden");
     });
     el.uploadAttemptForm.addEventListener("submit", handleUploadSubmit);
+
+    // Study Assistant Chatbot
+    initChatbot();
+  }
+
+  function appendInlineFormattedText(parent, text) {
+    const tokenRegex = /(\*\*[^*]+\*\*|`[^`]+`)/g;
+    let lastIdx = 0;
+    let match;
+    while ((match = tokenRegex.exec(text)) !== null) {
+      if (match.index > lastIdx) {
+        parent.appendChild(document.createTextNode(text.slice(lastIdx, match.index)));
+      }
+      const token = match[0];
+      if (token.startsWith("**") && token.endsWith("**")) {
+        const strong = document.createElement("strong");
+        strong.textContent = token.slice(2, -2);
+        parent.appendChild(strong);
+      } else if (token.startsWith("`") && token.endsWith("`")) {
+        const code = document.createElement("code");
+        code.textContent = token.slice(1, -1);
+        parent.appendChild(code);
+      }
+      lastIdx = match.index + token.length;
+    }
+    if (lastIdx < text.length) {
+      parent.appendChild(document.createTextNode(text.slice(lastIdx)));
+    }
+  }
+
+  function renderChatFormattedText(container, rawText) {
+    container.textContent = "";
+    const lines = String(rawText || "").replace(/\r\n/g, "\n").split("\n");
+    let currentList = null;
+
+    lines.forEach((rawLine) => {
+      const trimmed = rawLine.trim();
+      if (!trimmed) {
+        currentList = null;
+        return;
+      }
+      const bulletMatch = trimmed.match(/^[-*•]\s+(.*)$/);
+      const numMatch = trimmed.match(/^\d+[.)]\s+(.*)$/);
+      if (bulletMatch || numMatch) {
+        if (!currentList) {
+          currentList = document.createElement("ul");
+          container.appendChild(currentList);
+        }
+        const li = document.createElement("li");
+        appendInlineFormattedText(li, bulletMatch ? bulletMatch[1] : numMatch[1]);
+        currentList.appendChild(li);
+      } else {
+        currentList = null;
+        const p = document.createElement("p");
+        const cleanHeading = trimmed.replace(/^#{1,6}\s+/, "");
+        appendInlineFormattedText(p, cleanHeading);
+        container.appendChild(p);
+      }
+    });
+  }
+
+  function getCurrentStudyContext() {
+    if (state.view === "jigl-pyq-detail") {
+      const meta = getSelectedPyqSubjectMeta();
+      const data = getPyqSubjectDataByMeta(meta);
+      const ch = data && data.chapters ? data.chapters.find((c) => c.id === state.selectedJiglChapterId) : null;
+      if (ch) return `Chapter-Wise PYQ — ${meta.displayTitle} (Paper ${meta.paperCode}), Lesson ${ch.lessonNumber || ch.number}: ${ch.title}`;
+    }
+    if (state.view === "questions" && state.selectedAttemptId && state.selectedSubjectSlug) {
+      const att = findAttempt(state.selectedAttemptId);
+      const sub = findSubject(att, state.selectedSubjectSlug);
+      if (att && sub) return `Attempt-Wise PYQ — ${att.name}, ${sub.name} (Paper ${sub.code})`;
+    }
+    if (state.view === "chapter-sections" && state.selectedChapterId) {
+      return `Summary — Company Law & Practice (${state.selectedSummaryCategory})`;
+    }
+    if (state.view === "cafm-chapter-detail" || state.view === "cafm-theory-detail") {
+      return "Summary — Corporate Accounting & Financial Management (CAFM)";
+    }
+    return `Current screen: ${state.view}`;
+  }
+
+  function renderChatMessages() {
+    if (!el.chatbotMessages) return;
+    el.chatbotMessages.textContent = "";
+
+    if (!state.chatMessages.length) {
+      const welcome = document.createElement("div");
+      welcome.className = "chatbot-welcome";
+
+      const title = document.createElement("h3");
+      title.className = "chatbot-welcome-title";
+      title.textContent = "Ask anything in CS Executive Group 1";
+
+      const desc = document.createElement("p");
+      desc.className = "chatbot-welcome-text";
+      desc.textContent = "Get instant explanations of Companies Act sections, case laws, SBILL labour laws, JIGL statutes, and CAFM formulas.";
+
+      const sugWrap = document.createElement("div");
+      sugWrap.className = "chatbot-suggestions";
+      [
+        "Explain Section 185 (Loans to Directors) with exceptions",
+        "Summarize quorum and 21 clear days' notice for General Meetings",
+        "Explain Debt-Equity Ratio and Capital Gearing formulas in CAFM"
+      ].forEach((promptText) => {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chatbot-suggestion-btn";
+        btn.textContent = promptText;
+        btn.addEventListener("click", () => sendChatMessage(promptText));
+        sugWrap.appendChild(btn);
+      });
+
+      welcome.appendChild(title);
+      welcome.appendChild(desc);
+      welcome.appendChild(sugWrap);
+      el.chatbotMessages.appendChild(welcome);
+      return;
+    }
+
+    state.chatMessages.forEach((msg) => {
+      const bubble = document.createElement("div");
+      bubble.className = `chatbot-msg chatbot-msg--${msg.role}${msg.isError ? " chatbot-msg--error" : ""}`;
+      if (msg.role === "assistant" && !msg.text && msg.streaming) {
+        const dots = document.createElement("span");
+        dots.className = "chatbot-typing-dots";
+        dots.appendChild(document.createElement("span"));
+        dots.appendChild(document.createElement("span"));
+        dots.appendChild(document.createElement("span"));
+        bubble.appendChild(dots);
+      } else if (msg.role === "assistant" && !msg.isError) {
+        renderChatFormattedText(bubble, msg.text);
+      } else {
+        bubble.textContent = msg.text;
+      }
+      el.chatbotMessages.appendChild(bubble);
+    });
+
+    el.chatbotMessages.scrollTop = el.chatbotMessages.scrollHeight;
+  }
+
+  function toggleChatbot(forceOpen) {
+    state.chatOpen = typeof forceOpen === "boolean" ? forceOpen : !state.chatOpen;
+    if (el.chatbotDrawer) {
+      el.chatbotDrawer.classList.toggle("hidden", !state.chatOpen);
+    }
+    if (el.chatbotFab) {
+      el.chatbotFab.setAttribute("aria-expanded", String(state.chatOpen));
+    }
+    if (state.chatOpen) {
+      renderChatMessages();
+      if (el.chatbotInput) setTimeout(() => el.chatbotInput.focus(), 40);
+    }
+  }
+
+  async function sendChatMessage(rawText) {
+    if (state.chatBusy) return;
+    const text = String(rawText || "").trim();
+    if (!text) return;
+
+    const priorHistory = state.chatMessages
+      .filter((m) => !m.isError && m.text)
+      .slice(-10)
+      .map((m) => ({ role: m.role, text: m.text }));
+
+    state.chatMessages.push({ role: "user", text });
+    const assistantMsg = { role: "assistant", text: "", streaming: true, isError: false };
+    state.chatMessages.push(assistantMsg);
+    state.chatBusy = true;
+
+    if (el.chatbotInput) {
+      el.chatbotInput.value = "";
+      el.chatbotInput.style.height = "auto";
+    }
+    if (el.chatbotSendBtn) el.chatbotSendBtn.disabled = true;
+    renderChatMessages();
+
+    try {
+      const resp = await fetch("/api/chat", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          message: text,
+          history: priorHistory,
+          context: getCurrentStudyContext()
+        })
+      });
+
+      const contentType = resp.headers.get("content-type") || "";
+      if (!resp.ok || !contentType.includes("text/event-stream")) {
+        const errPayload = await resp.json().catch(() => ({}));
+        throw new Error(errPayload.error || `Request failed (${resp.status})`);
+      }
+
+      const reader = resp.body.getReader();
+      const decoder = new TextDecoder();
+      let buffer = "";
+
+      while (true) {
+        const { done, value } = await reader.read();
+        if (value) {
+          buffer += decoder.decode(value, { stream: !done });
+        }
+        const events = buffer.split("\n\n");
+        buffer = done ? "" : (events.pop() || "");
+
+        for (const evt of events) {
+          if (!evt.trim()) continue;
+          const line = evt.split("\n").find((l) => l.startsWith("data: "));
+          if (!line) continue;
+          const payload = JSON.parse(line.slice(6));
+          if (payload.type === "delta" && payload.text) {
+            assistantMsg.text += payload.text;
+            renderChatMessages();
+          } else if (payload.type === "error") {
+            throw new Error(payload.error || "Chat response failed");
+          }
+        }
+        if (done) break;
+      }
+
+      if (!assistantMsg.text.trim()) {
+        throw new Error("No response received from Gemini.");
+      }
+    } catch (err) {
+      assistantMsg.isError = true;
+      assistantMsg.text = err && err.message ? err.message : "Unable to get a response right now.";
+    } finally {
+      assistantMsg.streaming = false;
+      state.chatBusy = false;
+      if (el.chatbotSendBtn) el.chatbotSendBtn.disabled = false;
+      renderChatMessages();
+    }
+  }
+
+  function initChatbot() {
+    if (!el.chatbotFab || !el.chatbotDrawer) return;
+
+    el.chatbotFab.addEventListener("click", () => toggleChatbot());
+    if (el.chatbotCloseBtn) {
+      el.chatbotCloseBtn.addEventListener("click", () => toggleChatbot(false));
+    }
+    if (el.chatbotClearBtn) {
+      el.chatbotClearBtn.addEventListener("click", () => {
+        if (state.chatBusy) return;
+        state.chatMessages = [];
+        renderChatMessages();
+      });
+    }
+    if (el.chatbotForm) {
+      el.chatbotForm.addEventListener("submit", (e) => {
+        e.preventDefault();
+        sendChatMessage(el.chatbotInput ? el.chatbotInput.value : "");
+      });
+    }
+    if (el.chatbotInput) {
+      el.chatbotInput.addEventListener("input", () => {
+        el.chatbotInput.style.height = "auto";
+        el.chatbotInput.style.height = `${Math.min(el.chatbotInput.scrollHeight, 110)}px`;
+      });
+      el.chatbotInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter" && !e.shiftKey) {
+          e.preventDefault();
+          sendChatMessage(el.chatbotInput.value);
+        }
+      });
+    }
+    renderChatMessages();
   }
 
   init();
